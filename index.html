@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project 05 — Mini E-Commerce App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --anirban_bg: #f4f7fb;
+      --anirban_surface: #ffffff;
+      --anirban_surface_soft: #eef2ff;
+      --anirban_text: #0f172a;
+      --anirban_muted: #64748b;
+      --anirban_border: #e2e8f0;
+      --anirban_primary: #1d4ed8;
+      --anirban_primary_dark: #1e40af;
+      --anirban_success: #10b981;
+      --anirban_danger: #ef4444;
+      --anirban_shadow: 0 14px 34px rgba(15, 23, 42, 0.06);
+      --anirban_radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at 10% 8%, rgba(29, 78, 216, 0.08), transparent 40%),
+        radial-gradient(circle at 90% 90%, rgba(16, 185, 129, 0.08), transparent 40%),
+        var(--anirban_bg);
+      color: var(--anirban_text);
+      min-height: 100vh;
+    }
+
+    /* Navbar */
+    .anirban_shop_nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--anirban_border);
+    }
+
+    .anirban_shop_nav_inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .anirban_brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .anirban_brand_badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--anirban_primary), #3b82f6);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .anirban_brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .anirban_brand span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--anirban_muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .anirban_cart_toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--anirban_primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .anirban_cart_toggle:hover {
+      background: var(--anirban_primary_dark);
+      transform: translateY(-1px);
+    }
+
+    .anirban_cart_count {
+      background: #ffffff;
+      color: var(--anirban_primary);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Main Container */
+    .anirban_shop_container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 28px 18px 64px;
+    }
+
+    .anirban_controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .anirban_categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .anirban_cat_btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--anirban_border);
+      background: var(--anirban_surface);
+      color: var(--anirban_muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .anirban_cat_btn.active,
+    .anirban_cat_btn:hover {
+      background: var(--anirban_primary);
+      color: #ffffff;
+      border-color: var(--anirban_primary);
+    }
+
+    .anirban_search_input {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--anirban_border);
+      background: var(--anirban_surface);
+      color: var(--anirban_text);
+      font-size: 0.9rem;
+      width: 240px;
+      outline: none;
+    }
+
+    .anirban_search_input:focus {
+      border-color: var(--anirban_primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    /* Product Grid */
+    .anirban_product_grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .anirban_product_card {
+      background: var(--anirban_surface);
+      border: 1px solid var(--anirban_border);
+      border-radius: var(--anirban_radius);
+      overflow: hidden;
+      box-shadow: var(--anirban_shadow);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .anirban_product_card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 22px 44px rgba(15, 23, 42, 0.1);
+    }
+
+    .anirban_product_thumb {
+      height: 156px;
+      display: grid;
+      place-items: center;
+      font-size: 3.4rem;
+      color: #ffffff;
+    }
+
+    .anirban_product_body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .anirban_product_cat {
+      align-self: flex-start;
+      background: var(--anirban_surface_soft);
+      color: var(--anirban_primary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .anirban_product_title {
+      font-size: 1.04rem;
+      font-weight: 700;
+    }
+
+    .anirban_product_desc {
+      font-size: 0.85rem;
+      color: var(--anirban_muted);
+      line-height: 1.45;
+      flex: 1;
+    }
+
+    .anirban_product_footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .anirban_product_price {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .anirban_add_btn {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--anirban_primary);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .anirban_add_btn:hover {
+      background: var(--anirban_primary_dark);
+    }
+
+    /* Cart Drawer */
+    .anirban_drawer_backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 50;
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .anirban_drawer_backdrop.open {
+      display: flex;
+    }
+
+    .anirban_cart_drawer {
+      width: min(400px, 100%);
+      background: var(--anirban_surface);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 22px;
+      box-shadow: -12px 0 40px rgba(15, 23, 42, 0.18);
+    }
+
+    .anirban_drawer_header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--anirban_border);
+    }
+
+    .anirban_close_btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--anirban_border);
+      background: transparent;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .anirban_cart_items {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px 0;
+    }
+
+    .anirban_cart_item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--anirban_bg);
+      border: 1px solid var(--anirban_border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .anirban_cart_item_info strong {
+      display: block;
+      font-size: 0.9rem;
+    }
+
+    .anirban_cart_item_info span {
+      font-size: 0.8rem;
+      color: var(--anirban_muted);
+    }
+
+    .anirban_qty_controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .anirban_qty_btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--anirban_border);
+      background: var(--anirban_surface);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .anirban_drawer_footer {
+      border-top: 1px solid var(--anirban_border);
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .anirban_summary_row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .anirban_checkout_btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: var(--anirban_success);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .anirban_checkout_btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .anirban_clear_btn {
+      background: transparent;
+      border: none;
+      color: var(--anirban_danger);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .anirban_empty_state {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--anirban_muted);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 560px) {
+      .anirban_search_input {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="anirban_shop_nav">
+    <div class="anirban_shop_nav_inner">
+      <div class="anirban_brand">
+        <div class="anirban_brand_badge">5</div>
+        <div>
+          <h1>PixelMart</h1>
+          <span>Project 05 · Mini E-Commerce</span>
+        </div>
+      </div>
+      <button type="button" class="anirban_cart_toggle" id="anirban_cart_toggle">
+        🛒 Cart <span class="anirban_cart_count" id="anirban_cart_count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="anirban_shop_container">
+    <section class="anirban_controls">
+      <div class="anirban_categories" id="anirban_categories">
+        <button type="button" class="anirban_cat_btn active" data-category="All">All</button>
+        <button type="button" class="anirban_cat_btn" data-category="Audio">Audio</button>
+        <button type="button" class="anirban_cat_btn" data-category="Peripherals">Peripherals</button>
+        <button type="button" class="anirban_cat_btn" data-category="Workspace">Workspace</button>
+      </div>
+      <input
+        type="text"
+        id="anirban_search_input"
+        class="anirban_search_input"
+        placeholder="Search products..."
+        aria-label="Search products"
+      />
+    </section>
+
+    <section class="anirban_product_grid" id="anirban_product_grid"></section>
+  </main>
+
+  <!-- Cart Drawer -->
+  <div class="anirban_drawer_backdrop" id="anirban_drawer_backdrop">
+    <aside class="anirban_cart_drawer" role="dialog" aria-label="Shopping Cart">
+      <div class="anirban_drawer_header">
+        <h2>Your Cart</h2>
+        <button type="button" class="anirban_close_btn" id="anirban_close_btn">✕</button>
+      </div>
+      <div class="anirban_cart_items" id="anirban_cart_items"></div>
+      <div class="anirban_drawer_footer">
+        <div class="anirban_summary_row">
+          <span>Subtotal</span>
+          <span id="anirban_cart_total">₹0</span>
+        </div>
+        <button type="button" class="anirban_checkout_btn" id="anirban_checkout_btn">
+          Checkout Now
+        </button>
+        <button type="button" class="anirban_clear_btn" id="anirban_clear_btn">
+          Clear Cart
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const ANIRBAN_PRODUCTS = [
+      {
+        id: "earbuds-pro",
+        name: "Wireless ANC Earbuds",
+        category: "Audio",
+        price: 1999,
+        icon: "🎧",
+        bg: "linear-gradient(135deg, #1d4ed8, #3b82f6)",
+        desc: "Deep bass, low-latency mode, and 36-hour battery life."
+      },
+      {
+        id: "mech-kb",
+        name: "Compact Mechanical Keyboard",
+        category: "Peripherals",
+        price: 3499,
+        icon: "⌨️",
+        bg: "linear-gradient(135deg, #0f766e, #10b981)",
+        desc: "Hot-swappable tactile switches with RGB backlight."
+      },
+      {
+        id: "wireless-mouse",
+        name: "Ergonomic Wireless Mouse",
+        category: "Peripherals",
+        price: 1299,
+        icon: "🖱️",
+        bg: "linear-gradient(135deg, #4338ca, #6366f1)",
+        desc: "Dual-mode Bluetooth + 2.4GHz with silent clicks."
+      },
+      {
+        id: "desk-lamp",
+        name: "LED Monitor Light Bar",
+        category: "Workspace",
+        price: 1599,
+        icon: "💡",
+        bg: "linear-gradient(135deg, #b45309, #f59e0b)",
+        desc: "Glare-free asymmetric desk light with touch dimmer."
+      },
+      {
+        id: "studio-mic",
+        name: "USB Condenser Microphone",
+        category: "Audio",
+        price: 2799,
+        icon: "🎙️",
+        bg: "linear-gradient(135deg, #be123c, #f43f5e)",
+        desc: "Plug-and-play voice clarity for singing & streaming."
+      },
+      {
+        id: "laptop-stand",
+        name: "Aluminum Laptop Stand",
+        category: "Workspace",
+        price: 999,
+        icon: "💻",
+        bg: "linear-gradient(135deg, #334155, #64748b)",
+        desc: "Foldable cooling stand with 6 adjustable height angles."
+      }
+    ];
+
+    const productGrid = document.getElementById("anirban_product_grid");
+    const categoriesEl = document.getElementById("anirban_categories");
+    const searchInput = document.getElementById("anirban_search_input");
+    const cartToggle = document.getElementById("anirban_cart_toggle");
+    const cartCountEl = document.getElementById("anirban_cart_count");
+    const drawerBackdrop = document.getElementById("anirban_drawer_backdrop");
+    const closeBtn = document.getElementById("anirban_close_btn");
+    const cartItemsEl = document.getElementById("anirban_cart_items");
+    const cartTotalEl = document.getElementById("anirban_cart_total");
+    const checkoutBtn = document.getElementById("anirban_checkout_btn");
+    const clearBtn = document.getElementById("anirban_clear_btn");
+
+    let activeCategory = "All";
+    let searchQuery = "";
+    let cart = JSON.parse(localStorage.getItem("anirban_project05_cart") || "[]");
+
+    function saveCart() {
+      localStorage.setItem("anirban_project05_cart", JSON.stringify(cart));
+    }
+
+    function renderProducts() {
+      const filtered = ANIRBAN_PRODUCTS.filter((p) => {
+        const matchCat = activeCategory === "All" || p.category === activeCategory;
+        const matchSearch =
+          p.name.toLowerCase().includes(searchQuery) ||
+          p.desc.toLowerCase().includes(searchQuery);
+        return matchCat && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        productGrid.innerHTML = `<div class="anirban_empty_state">No products match your search.</div>`;
+        return;
+      }
+
+      productGrid.innerHTML = filtered
+        .map(
+          (p) => `
+          <article class="anirban_product_card">
+            <div class="anirban_product_thumb" style="background:${p.bg}">${p.icon}</div>
+            <div class="anirban_product_body">
+              <span class="anirban_product_cat">${p.category}</span>
+              <h2 class="anirban_product_title">${p.name}</h2>
+              <p class="anirban_product_desc">${p.desc}</p>
+              <div class="anirban_product_footer">
+                <span class="anirban_product_price">₹${p.price.toLocaleString("en-IN")}</span>
+                <button type="button" class="anirban_add_btn" data-id="${p.id}">
+                  + Add to Cart
+                </button>
+              </div>
+            </div>
+          </article>
+        `
+        )
+        .join("");
+    }
+
+    function renderCart() {
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+      cartCountEl.textContent = totalItems;
+      cartTotalEl.textContent = `₹${totalPrice.toLocaleString("en-IN")}`;
+      checkoutBtn.disabled = cart.length === 0;
+
+      if (cart.length === 0) {
+        cartItemsEl.innerHTML = `<div class="anirban_empty_state">Your cart is empty. Add items from the catalog!</div>`;
+        return;
+      }
+
+      cartItemsEl.innerHTML = cart
+        .map(
+          (item) => `
+          <div class="anirban_cart_item">
+            <div class="anirban_cart_item_info">
+              <strong>${item.name}</strong>
+              <span>₹${item.price.toLocaleString("en-IN")} × ${item.qty}</span>
+            </div>
+            <div class="anirban_qty_controls">
+              <button type="button" class="anirban_qty_btn" data-action="dec" data-id="${item.id}">-</button>
+              <span>${item.qty}</span>
+              <button type="button" class="anirban_qty_btn" data-action="inc" data-id="${item.id}">+</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function addToCart(id) {
+      const product = ANIRBAN_PRODUCTS.find((p) => p.id === id);
+      if (!product) return;
+
+      const existing = cart.find((item) => item.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: product.id, name: product.name, price: product.price, qty: 1 });
+      }
+      saveCart();
+      renderCart();
+      drawerBackdrop.classList.add("open");
+    }
+
+    function updateQty(id, delta) {
+      cart = cart
+        .map((item) => (item.id === id ? { ...item, qty: item.qty + delta } : item))
+        .filter((item) => item.qty > 0);
+      saveCart();
+      renderCart();
+    }
+
+    // Events
+    productGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest(".anirban_add_btn");
+      if (btn) addToCart(btn.dataset.id);
+    });
+
+    categoriesEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".anirban_cat_btn");
+      if (!btn) return;
+      categoriesEl.querySelectorAll(".anirban_cat_btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeCategory = btn.dataset.category;
+      renderProducts();
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      renderProducts();
+    });
+
+    cartToggle.addEventListener("click", () => drawerBackdrop.classList.add("open"));
+    closeBtn.addEventListener("click", () => drawerBackdrop.classList.remove("open"));
+    drawerBackdrop.addEventListener("click", (e) => {
+      if (e.target === drawerBackdrop) drawerBackdrop.classList.remove("open");
+    });
+
+    cartItemsEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".anirban_qty_btn");
+      if (!btn) return;
+      updateQty(btn.dataset.id, btn.dataset.action === "inc" ? 1 : -1);
+    });
+
+    clearBtn.addEventListener("click", () => {
+      cart = [];
+      saveCart();
+      renderCart();
+    });
+
+    checkoutBtn.addEventListener("click", () => {
+      const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      alert(`Order placed successfully! Total: ₹${totalPrice.toLocaleString("en-IN")}`);
+      cart = [];
+      saveCart();
+      renderCart();
+      drawerBackdrop.classList.remove("open");
+    });
+
+    // Init
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
